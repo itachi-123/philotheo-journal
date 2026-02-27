@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PhiloTheo Review</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+    margin:0;
+    font-family:'Inter', sans-serif;
+    background:#f5f7fa;
+    color:#1c1c1c;
+}
+
+h1,h2,h3{
+    font-family:'Playfair Display', serif;
+}
+
+header{
+    background:#0A1F33;
+    color:white;
+    padding:50px 20px;
+    text-align:center;
+}
+
+nav{
+    background:white;
+    display:flex;
+    justify-content:center;
+    gap:40px;
+    padding:15px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.05);
+    font-weight:500;
+}
+
+nav span{
+    cursor:pointer;
+}
+
+.container{
+    max-width:1100px;
+    margin:60px auto;
+    padding:0 20px;
+}
+
+.posts{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:40px;
+}
+
+.card{
+    background:white;
+    padding:30px;
+    border-radius:10px;
+    box-shadow:0 8px 25px rgba(0,0,0,0.06);
+    transition:0.3s;
+}
+
+.card:hover{
+    transform:translateY(-6px);
+}
+
+.category{
+    font-size:0.8rem;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    margin-bottom:8px;
+}
+
+.category.Philosophy{ color:#333; }
+.category.Theology{ color:#0A1F33; }
+
+.date{
+    font-size:0.8rem;
+    color:#777;
+    margin-bottom:12px;
+}
+
+.readBtn{
+    margin-top:15px;
+    background:#0A1F33;
+    color:white;
+    border:none;
+    padding:8px 15px;
+    cursor:pointer;
+    border-radius:4px;
+}
+
+.readBtn:hover{
+    background:#d4af37;
+    color:#0A1F33;
+}
+
+.modal{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.6);
+    overflow:auto;
+}
+
+.modal-content{
+    background:white;
+    max-width:800px;
+    margin:80px auto;
+    padding:40px;
+    border-radius:10px;
+}
+
+.close{
+    float:right;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+footer{
+    background:#0A1F33;
+    color:white;
+    text-align:center;
+    padding:40px 20px;
+    margin-top:80px;
+}
+
+@media(max-width:900px){
+    .posts{ grid-template-columns:1fr; }
+}
+
+</style>
+</head>
+<body>
+
+<header>
+<h1>PhiloTheo Review</h1>
+<p>Journal of Philosophy & Theological Inquiry</p>
+</header>
+
+<nav>
+<span onclick="filterPosts('All')">All</span>
+<span onclick="filterPosts('Philosophy')">Philosophy</span>
+<span onclick="filterPosts('Theology')">Theology</span>
+</nav>
+
+<div class="container">
+<div class="posts" id="posts"></div>
+</div>
+
+<div class="modal" id="articleModal">
+<div class="modal-content">
+<span class="close" onclick="closeModal()">X</span>
+<div id="modalContent"></div>
+</div>
+</div>
+
+<footer>
+© 2026 PhiloTheo Review | Academic Publication
+</footer>
+
+<script>
+
+let currentFilter="All";
+
+function displayPosts(){
+    let posts = JSON.parse(localStorage.getItem("blogPosts")) || [];
+    let container = document.getElementById("posts");
+    container.innerHTML="";
+
+    posts.forEach((post,index)=>{
+
+        if(currentFilter!=="All" && post.category!==currentFilter) return;
+
+        container.innerHTML += `
+        <div class="card">
+            <div class="category ${post.category}">
+                ${post.category}
+            </div>
+            <h3>${post.title}</h3>
+            <div class="date">${post.date}</div>
+            <div>${stripHTML(post.content).substring(0,180)}...</div>
+            <button class="readBtn" onclick="openArticle(${index})">Read Article</button>
+        </div>
+        `;
+    });
+
+    if(container.innerHTML===""){
+        container.innerHTML="<p>No publications available.</p>";
+    }
+}
+
+function stripHTML(html){
+    let div=document.createElement("div");
+    div.innerHTML=html;
+    return div.textContent || div.innerText || "";
+}
+
+function openArticle(index){
+    let posts = JSON.parse(localStorage.getItem("blogPosts")) || [];
+    let post = posts[index];
+
+    document.getElementById("modalContent").innerHTML = `
+        <h2>${post.title}</h2>
+        <p><strong>${post.category}</strong> | ${post.date}</p>
+        <hr>
+        <div>${post.content}</div>
+    `;
+
+    document.getElementById("articleModal").style.display="block";
+}
+
+function closeModal(){
+    document.getElementById("articleModal").style.display="none";
+}
+
+function filterPosts(category){
+    currentFilter=category;
+    displayPosts();
+}
+
+displayPosts();
+
+</script>
+
+</body>
+</html>
