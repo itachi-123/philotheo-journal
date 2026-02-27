@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Editor</title>
+
+<script src="https://cdn.tiny.cloud/1/fucy8r7v9y7sa9gm4kzfjzh8evnzseot238jr0vux538cwsj/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
+<style>
+body{
+    margin:0;
+    background:#e9ecef;
+    font-family:Arial;
+}
+
+#loginBox{
+    max-width:400px;
+    margin:100px auto;
+    background:white;
+    padding:30px;
+    border-radius:8px;
+}
+
+#editorSection{
+    display:none;
+}
+
+.topbar{
+    background:#0A1F33;
+    color:white;
+    padding:15px;
+    font-size:18px;
+}
+
+.editor-container{
+    max-width:900px;
+    margin:40px auto;
+    background:white;
+    padding:30px;
+    border-radius:6px;
+    box-shadow:0 5px 20px rgba(0,0,0,0.1);
+}
+
+input, select{
+    width:100%;
+    padding:10px;
+    margin:10px 0;
+}
+
+button{
+    padding:8px 15px;
+    margin-top:10px;
+}
+</style>
+</head>
+<body>
+
+<div id="loginBox">
+<h2>Admin Login</h2>
+<input type="password" id="password" placeholder="Enter Password">
+<button onclick="login()">Login</button>
+</div>
+
+<div id="editorSection">
+
+<div class="topbar">
+PhiloTheo — Writing Dashboard
+</div>
+
+<div class="editor-container">
+
+<input type="text" id="title" placeholder="Document Title">
+
+<select id="category">
+<option value="Philosophy">Philosophy</option>
+<option value="Theology">Theology</option>
+</select>
+
+<textarea id="editor"></textarea>
+
+<p id="wordCount">Word Count: 0</p>
+
+<button onclick="publishPost()">Publish</button>
+
+<hr>
+
+<h3>Manage Posts</h3>
+<div id="postList"></div>
+
+</div>
+</div>
+
+<script>
+
+const adminPassword = "Ceaser_Editor_2026!";
+let editIndex = null;
+
+// Initialize TinyMCE (Microsoft Word style)
+tinymce.init({
+  selector: '#editor',
+  height: 500,
+  menubar: true,
+  plugins: 'lists link image table code wordcount',
+  toolbar: 'undo redo | blocks | bold italic underline | alignleft aligncenter alignright alignjustify | bullist numlist | link image table | code',
+  setup: function(editor) {
+    editor.on('keyup', function() {
+      document.getElementById("wordCount").innerText =
+        "Word Count: " + editor.plugins.wordcount.getCount();
+    });
+  }
+});
+
+function login(){
+    let pass = document.getElementById("password").value;
+    if(pass === adminPassword){
+        document.getElementById("loginBox").style.display="none";
+        document.getElementById("editorSection").style.display="block";
+        loadPosts();
+    } else {
+        alert("Wrong Password");
+    }
+}
+
+function publishPost(){
+    let title = document.getElementById("title").value;
+    let content = tinymce.get("editor").getContent();
+    let category = document.getElementById("category").value;
+
+    if(title === "" || content === ""){
+        alert("Fill required fields");
+        return;
+    }
+
+    let posts = JSON.parse(localStorage.getItem("blogPosts")) || [];
+
+    let postData = {
+        title,
+        content,
+        category,
+        date: new Date().toLocaleDateString()
+    };
+
+    if(editIndex !== null){
+        posts[editIndex] = postData;
+        editIndex = null;
+    } else {
+        posts.unshift(postData);
+    }
+
+    localStorage.setItem("blogPosts", JSON.stringify(posts));
+    document.getElementById("title").value="";
+    tinymce.get("editor").setContent("");
+    loadPosts();
+}
+
+function loadPosts(){
+    let posts = JSON.parse(localStorage.getItem("blogPosts")) || [];
+    let container = document.getElementById("postList");
+    container.innerHTML = "";
+
+    posts.forEach((post,index)=>{
+        container.innerHTML += `
+        <div>
+            <strong>${post.title}</strong> (${post.category})
+            <button onclick="editPost(${index})">Edit</button>
+            <button onclick="deletePost(${index})">Delete</button>
+        </div>
+        `;
+    });
+}
+
+function editPost(index){
+    let posts = JSON.parse(localStorage.getItem("blogPosts")) || [];
+    let post = posts[index];
+
+    document.getElementById("title").value = post.title;
+    document.getElementById("category").value = post.category;
+    tinymce.get("editor").setContent(post.content);
+
+    editIndex = index;
+}
+
+function deletePost(index){
+    let posts = JSON.parse(localStorage.getItem("blogPosts")) || [];
+    posts.splice(index,1);
+    localStorage.setItem("blogPosts", JSON.stringify(posts));
+    loadPosts();
+}
+
+</script>
+
+</body>
+</html>
